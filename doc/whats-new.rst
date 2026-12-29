@@ -131,6 +131,8 @@ Bug Fixes
   Unsafe casts still raise ``ValueError`` (now at write time rather than during
   encoding).
   By `Abhisek Behera <https://github.com/abhisek343>`_.
+- New Zarr groups and arrays now include attributes at creation, avoiding
+  duplicate metadata entries in unconsolidated ZIP stores (:issue:`10827`).
 - Pass variable names when encoding datastore variables, so backend encoding
   warnings (such as Zarr's object-dtype warning) report the variable name
   instead of ``None`` (:pull:`11669`).

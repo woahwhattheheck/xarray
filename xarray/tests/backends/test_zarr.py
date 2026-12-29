@@ -2773,6 +2773,27 @@ class TestNCZarr:
 
 
 @requires_zarr
+def test_zipstore_writes_attributes_once(tmp_path: Path) -> None:
+    from zipfile import ZipFile
+
+    # GH10827: ZipStore appends a duplicate entry if attributes are set
+    # in a separate operation after creating the array or group.
+    path = tmp_path / "attrs.zip"
+    ds = xr.Dataset({"v": ("x", [1, 2], {"units": "m"})}, attrs={"site": "a"})
+    tree = xr.DataTree.from_dict({"/": ds, "/child": ds.copy()})
+    with warnings.catch_warnings(), zarr.storage.ZipStore(path, mode="w") as store:
+        warnings.filterwarnings("error", message="Duplicate name:")
+        tree.to_zarr(store, mode="w", zarr_format=3, consolidated=False)
+
+    with ZipFile(path) as archive:
+        names = archive.namelist()
+        assert len(names) == len(set(names))
+    with zarr.storage.ZipStore(path, mode="r") as store:
+        with xr.open_datatree(store, engine="zarr", consolidated=False) as actual:
+            xrt.assert_identical(actual.load(), tree)
+
+
+@requires_zarr
 @pytest.mark.usefixtures("default_zarr_format")
 def test_zarr_closing_internal_zip_store():
     store_name = "tmp.zarr.zip"
