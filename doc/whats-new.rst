@@ -148,6 +148,8 @@ Bug Fixes
   ``Int64``, instead of raising ``TypeError`` or returning a broken index
   (:issue:`11300`).
   By `Master-Norna <https://github.com/Master-Norna>`_.
+- :py:meth:`DataTree.to_zarr` now consolidates metadata once after all nodes
+  have been written (:issue:`9455`).
 - Fix rolling reductions raising ``ValueError: window not in valid range`` when
   numbagg is installed and the window is larger than the array; they now return
   NaN where the window is not filled, like the other backends

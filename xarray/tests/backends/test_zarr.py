@@ -2234,6 +2234,25 @@ def test_fill_value_coder_json(value, dtype, expected) -> None:
 
 
 @requires_zarr
+@pytest.mark.parametrize("consolidated", [False, True])
+def test_datatree_consolidates_after_all_groups(
+    tmp_path: Path, consolidated: bool
+) -> None:
+    # GH9455: consolidation traverses the complete hierarchy, so one pass
+    # per node makes writing a large tree unnecessarily expensive.
+    ds = xr.Dataset({"v": ("x", [1, 2])})
+    tree = xr.DataTree.from_dict({"/a": ds, "/b/c": ds.copy()})
+    target = tmp_path / "tree.zarr"
+    with patch.object(
+        zarr, "consolidate_metadata", wraps=zarr.consolidate_metadata
+    ) as consolidate:
+        tree.to_zarr(target, zarr_format=2, consolidated=consolidated)
+    assert consolidate.call_count == int(consolidated)
+    with xr.open_datatree(target, engine="zarr", consolidated=consolidated) as actual:
+        xrt.assert_identical(actual.load(), tree)
+
+
+@requires_zarr
 def test_open_zarr_json_native_fill_value(tmp_path) -> None:
     import zarr
 

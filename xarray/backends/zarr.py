@@ -1093,11 +1093,6 @@ class ZarrStore(AbstractWritableDataStore):
             dimension on which the zarray will be appended
             only needed in append mode
         """
-        if TYPE_CHECKING:
-            import zarr
-        else:
-            zarr = attempt_import("zarr")
-
         if self._mode == "w":
             # always overwrite, so we don't care about existing names,
             # and consistency of encoding
@@ -1192,10 +1187,16 @@ class ZarrStore(AbstractWritableDataStore):
             variables_to_set, check_encoding_set, writer, unlimited_dims=unlimited_dims
         )
         if self._consolidate_on_close:
-            zarr.consolidate_metadata(
-                self.zarr_group.store,
-                zarr_format=self.zarr_group.metadata.zarr_format,
-            )
+            self.consolidate_metadata()
+
+    def consolidate_metadata(self) -> None:
+        """Consolidate metadata for the entire store after all groups are written."""
+        import zarr
+
+        zarr.consolidate_metadata(
+            self.zarr_group.store,
+            zarr_format=self.zarr_group.metadata.zarr_format,
+        )
 
     def _open_existing_array(self, *, name) -> ZarrArray:
         import zarr
