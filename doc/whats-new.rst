@@ -125,6 +125,8 @@ Deprecations
 
 Bug Fixes
 ~~~~~~~~~
+- Zarr writes with ``shards="auto"`` now check and align Dask chunks against
+  the resolved shard shape to prevent overlapping writes (:issue:`11674`).
 - Defer NetCDF3 integer narrowing checks until data is written for both chunked
   and in-memory arrays, and avoid computing narrower integer arrays with
   time-like units while preparing the write (:issue:`10826`, :pull:`11669`).
